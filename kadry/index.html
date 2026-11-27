@@ -359,6 +359,14 @@ function apply(r){
   DB = r.rows; HIST = r.hist || {}; ANK = r.anketas || {};
   var wb = document.getElementById('warn'); wb.textContent = r.warn || ''; wb.style.display = r.warn ? 'block' : 'none'; STATUSES = r.statuses; ROLES = r.roles; SOURCES = r.sources;
   initUI(); render();
+  try { localStorage.setItem('sc_cache', JSON.stringify(r)); } catch(e){}   /* копия на этом компьютере: в следующий раз база откроется сразу */
+}
+/* свежие данные пришли, пока человек уже работает: фильтры и открытую карточку не сбиваем */
+function applyKeep(r){
+  var ids = ['q','fRole','fStatus','fStat'], was = ids.map(function(id){ return document.getElementById(id).value; });
+  apply(r);
+  ids.forEach(function(id, i){ document.getElementById(id).value = was[i]; });
+  render();
 }
 function reload(){ return call({action:'list'}).then(function(r){ if(!r.error) apply(r); }); }
 
@@ -781,7 +789,18 @@ hintApi();
 if (API && PIN && WHO){
   document.getElementById('gPin').value = PIN;
   document.getElementById('gWho').value = WHO;
-  enter();
+  var saved_ = null;
+  try { saved_ = JSON.parse(localStorage.getItem('sc_cache') || 'null'); } catch(e){}
+  if (saved_ && saved_.rows && saved_.statuses){
+    /* база отвечает 5–7 секунд: сразу показываем копию с прошлого раза и обновляем её в фоне */
+    apply(saved_);
+    document.getElementById('gate').style.display = 'none';
+    call({ action:'list' }).then(function(r){
+      if (r.error === 'pin'){ localStorage.removeItem('sc_cache'); localStorage.removeItem('sc_pin'); location.reload(); return; }
+      if (r.error){ toast(r.error); return; }
+      applyKeep(r);
+    }).catch(function(){ toast('База не ответила, показана копия с прошлого раза'); });
+  } else enter();
 }
 </script>
 </body>

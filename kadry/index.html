@@ -616,7 +616,7 @@ function ankShow(){
     if (!cur || cur.id !== id) return;
     if (r.error){ box.innerHTML = '<div class="sub">' + esc(r.error) + '</div>'; return; }
     AV = r;
-    var rows = r.cols.filter(function(c){ return r.a[c[0]]; }).map(function(c){ return '<dt>' + esc(c[1]) + '</dt><dd>' + esc(r.a[c[0]]) + '</dd>'; }).join('');
+    var rows = r.cols.filter(function(c){ return r.a[c[0]]; }).map(function(c){ return '<dt>' + esc(c[1]) + '</dt><dd>' + esc(String(r.a[c[0]]).replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$3.$2.$1')) + '</dd>'; }).join('');
     if (!AV.list){
       AV.keys = Object.keys(r.files).filter(function(k){ return /^[a-z_]{2,20}$/.test(k); });
       AV.list = [];
@@ -667,7 +667,7 @@ function lbGet(it){
   it.p.catch(function(){ it.p = null; });
   return it.p;
 }
-/* пока человек читает анкету, сканы подгружаются в фоне по четыре */
+/* пока человек читает анкету, сканы подгружаются в фоне по шесть */
 function lbWarm(){
   var av = AV, n = 0;
   function next(){
@@ -677,7 +677,7 @@ function lbWarm(){
     var it = av.list[n++];
     lbGet(it).then(next, next);
   }
-  next(); next(); next(); next();
+  next(); next(); next(); next(); next(); next();
 }
 function lbOpen(i){
   document.getElementById('lb').classList.add('on');

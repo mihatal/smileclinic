@@ -10,8 +10,10 @@
 <title>Кадры SmileClinic</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>🗂</text></svg>">
 <!-- шрифт не блокирует отрисовку: без VPN Google Fonts из России отвечает секундами, до него страница рисуется системным -->
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
+@font-face{font-family:Montserrat;font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/montserrat-cyr.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Montserrat;font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/montserrat-lat.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
 :root{
   --ink:#1c1c1e; --ink-2:#55555c; --ink-3:#8a8a92;
   --line:#e4e2dd; --line-2:#efedE8;
@@ -154,6 +156,21 @@ tr.row.r-red td:first-child{box-shadow:inset 4px 0 0 #ff1f1f}
 .av dt{color:var(--ink-3)}
 .av dd{margin:0;white-space:pre-wrap;word-break:break-word}
 .av h3{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--ink-3);margin:20px 0 10px}
+.lb{position:fixed;inset:0;background:rgba(14,14,16,.94);z-index:60;display:none;grid-template-columns:64px 1fr 64px;grid-template-rows:52px 1fr;color:#fff}
+.lb.on{display:grid}
+.lb-top{grid-column:1/4;display:flex;align-items:center;gap:18px;padding:0 10px 0 20px;font-size:14px;font-weight:600}
+.lb-top span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb-top a{color:#d9c3a0;font-size:13px;text-decoration:underline;cursor:pointer}
+.lb-top button{background:none;border:none;color:#fff;font-size:30px;line-height:1;padding:4px 12px;cursor:pointer}
+.lb-nav{background:none;border:none;color:#fff;font-size:54px;line-height:1;cursor:pointer;opacity:.75;padding:0}
+.lb-nav:hover{opacity:1;background:rgba(255,255,255,.07)}
+.lb-stage{overflow:auto;display:flex;align-items:center;justify-content:center;padding:0 0 14px;min-width:0;min-height:0}
+.lb-stage img{max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-in;background:#fff}
+.lb-stage img.zoom{max-width:none;max-height:none;cursor:zoom-out;align-self:flex-start;margin:0 auto}
+.lb-stage iframe{width:100%;height:100%;border:none;background:#fff}
+.lb-msg{font-size:15px;color:#ddd;text-align:center;padding:20px}
+.lb-msg a{color:#d9c3a0;text-decoration:underline;cursor:pointer}
+@media(max-width:640px){.lb{grid-template-columns:40px 1fr 40px}.lb-nav{font-size:38px}}
 .av .docs button{background:var(--bronze-soft);border:1px solid var(--bronze-line);color:var(--bronze);border-radius:8px;padding:7px 11px;font-size:12px;font-weight:600;margin:0 6px 6px 0}
 @media(max-width:560px){ .av dl{grid-template-columns:1fr} .av dt{margin-top:6px} }
 .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,80px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;font-size:13px;font-weight:600;z-index:50;transition:.25s;opacity:0}
@@ -262,6 +279,12 @@ tr.row.r-red td:first-child{box-shadow:inset 4px 0 0 #ff1f1f}
 </aside>
 
 <div class="av" id="av" onclick="if(event.target===this)this.classList.remove('on')"><div class="box" id="avBox"></div></div>
+<div class="lb" id="lb">
+  <div class="lb-top"><span id="lbCap"></span><a id="lbTab" target="_blank" rel="noopener">в новой вкладке</a><button onclick="lbClose()" title="закрыть (Esc)">×</button></div>
+  <button class="lb-nav" id="lbPrev" onclick="lbStep(-1)" title="предыдущий (стрелка влево)">‹</button>
+  <div class="lb-stage" id="lbStage" onclick="if(event.target===this)lbClose()"></div>
+  <button class="lb-nav" id="lbNext" onclick="lbStep(1)" title="следующий (стрелка вправо)">›</button>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -556,6 +579,7 @@ function fillAnk(r){
   document.getElementById('ankState').innerHTML = a
     ? '<b>Анкета получена</b> ' + esc(a.when) + ' (' + esc(a.role) + ') · <a onclick="ankShow()">открыть</a>'
     : 'Пока не заполнена. Выбери должность и отправь человеку ссылку.';
+  if (a) ankLoad(r.id).catch(function(){});
 }
 function ankLink(){
   if (!cur || !cur.id) return;
@@ -575,36 +599,111 @@ function ankCopy(){
   (navigator.clipboard ? navigator.clipboard.writeText(el.value) : Promise.reject()).then(function(){ toast('Ссылка скопирована, отправь её человеку'); })
     .catch(function(){ el.select(); document.execCommand('copy'); toast('Ссылка скопирована'); });
 }
-var AV = null;
+var AV = null, ANKC = {};
+/* анкету тянем заранее, как только открыли карточку: к нажатию «открыть» она уже здесь */
+function ankLoad(id){
+  var a = ANK[String(id)], key = id + '|' + (a ? a.when : '');
+  if (!ANKC[key]) ANKC[key] = call({ action:'anketa_get', id: id }).then(function(r){ if (r.error) delete ANKC[key]; return r; }, function(e){ delete ANKC[key]; throw e; });
+  return ANKC[key];
+}
 function ankShow(){
-  var box = document.getElementById('avBox');
+  var box = document.getElementById('avBox'), id = cur.id;
   box.innerHTML = '<div class="sub">Загружаю анкету…</div>';
   document.getElementById('av').classList.add('on');
-  call({ action:'anketa_get', id: cur.id }).then(function(r){
+  ankLoad(id).then(function(r){
+    if (!cur || cur.id !== id) return;
     if (r.error){ box.innerHTML = '<div class="sub">' + esc(r.error) + '</div>'; return; }
     AV = r;
     var rows = r.cols.filter(function(c){ return r.a[c[0]]; }).map(function(c){ return '<dt>' + esc(c[1]) + '</dt><dd>' + esc(r.a[c[0]]) + '</dd>'; }).join('');
-    AV.keys = Object.keys(r.files).filter(function(k){ return /^[a-z_]{2,20}$/.test(k); });
-    var docs = AV.keys.map(function(k, ki){
-      return '<div style="margin-bottom:6px"><span style="font-size:13px;color:var(--ink-2);display:inline-block;min-width:170px">' + esc(ANK_FILES[k] || k) + '</span>' +
-        r.files[k].map(function(n, i){ return '<button onclick="ankDoc(' + ki + ',' + i + ')">файл ' + (i + 1) + '</button>'; }).join('') + '</div>';
+    if (!AV.list){
+      AV.keys = Object.keys(r.files).filter(function(k){ return /^[a-z_]{2,20}$/.test(k); });
+      AV.list = [];
+      AV.keys.forEach(function(k){
+        r.files[k].forEach(function(n, i){
+          AV.list.push({ k: k, n: i + 1, of: r.files[k].length, name: n, ext: (String(n).match(/\.([a-z0-9]+)$/i) || ['', ''])[1].toLowerCase(),
+                         href: (r.links && r.links[k] && r.links[k][i]) || '' });
+        });
+      });
+    }
+    var at = 0, docs = AV.keys.map(function(k){
+      var h = '<div style="margin-bottom:6px"><span style="font-size:13px;color:var(--ink-2);display:inline-block;min-width:170px">' + esc(ANK_FILES[k] || k) + '</span>' +
+        r.files[k].map(function(n, i){ return '<button onclick="lbOpen(' + (at + i) + ')">файл ' + (i + 1) + '</button>'; }).join('') + '</div>';
+      at += r.files[k].length; return h;
     }).join('');
     box.innerHTML = '<h2>' + esc(r.a.fio || cur.fio) + '</h2><div class="sub">' + esc(r.role) + ' · заполнена ' + esc(r.when) + '</div>' +
-      '<dl>' + rows + '</dl><h3>Сканы</h3><div class="docs">' + (docs || '<div class="sub">не приложены</div>') + '</div>' +
+      '<dl>' + rows + '</dl><h3>Сканы</h3>' +
+      (AV.list.length ? '<button class="btn" style="margin-bottom:12px" onclick="lbOpen(0)">Смотреть все сканы подряд (' + AV.list.length + ')</button>' : '') +
+      '<div class="docs">' + (docs || '<div class="sub">не приложены</div>') + '</div>' +
       '<div style="text-align:right;margin-top:14px"><button class="btn ghost" onclick="document.getElementById(\'av\').classList.remove(\'on\')">Закрыть</button></div>';
+    lbWarm();
   }).catch(function(){ box.innerHTML = '<div class="sub">База не ответила</div>'; });
 }
-function ankDoc(ki, i){
-  var k = AV.keys[ki];
-  var w = window.open('', '_blank');   /* окно открываем сразу, иначе браузер посчитает это всплывающей рекламой */
-  if (w) w.document.write('<p style="font:15px sans-serif;padding:20px">Открываю скан…</p>');
-  call({ action:'anketa_doc', path: AV.folder + '/' + AV.files[k][i] }).then(function(r){
-    if (r.error || !r.data){ if (w) w.close(); toast(r.error || 'Файл не открылся'); return; }
-    var bin = atob(r.data), arr = new Uint8Array(bin.length);
-    for (var j = 0; j < bin.length; j++) arr[j] = bin.charCodeAt(j);
-    var url = URL.createObjectURL(new Blob([arr], { type: r.mime }));
-    if (w) w.location.href = url; else location.href = url;
-  }).catch(function(){ if (w) w.close(); toast('База не ответила'); });
+
+/* ===== листалка сканов: стрелки на экране и на клавиатуре ===== */
+var LB = { i: 0 };
+/* один скан: фото берём напрямую с Диска, если не вышло или это PDF, просим у сервера */
+function lbGet(it){
+  if (it.p) return it.p;
+  var viaServer = function(){
+    return call({ action:'anketa_doc', path: AV.folder + '/' + it.name }).then(function(r){
+      if (r.error || !r.data) throw new Error(r.error || 'Файл не открылся');
+      var bin = atob(r.data), arr = new Uint8Array(bin.length);
+      for (var j = 0; j < bin.length; j++) arr[j] = bin.charCodeAt(j);
+      return { url: URL.createObjectURL(new Blob([arr], { type: r.mime })), mime: r.mime };
+    });
+  };
+  if (it.href && /^(jpe?g|png|webp)$/.test(it.ext)){
+    it.p = new Promise(function(ok){
+      var im = new Image();
+      im.onload = function(){ ok({ url: it.href, mime: 'image/' + it.ext }); };
+      im.onerror = function(){ ok(null); };
+      im.src = it.href;
+    }).then(function(x){ return x || viaServer(); });
+  } else it.p = viaServer();
+  it.p.catch(function(){ it.p = null; });
+  return it.p;
+}
+/* пока человек читает анкету, сканы подгружаются в фоне по три */
+function lbWarm(){
+  var av = AV, n = 0;
+  function next(){
+    if (AV !== av) return;
+    while (n < av.list.length && av.list[n].p) n++;
+    if (n >= av.list.length) return;
+    var it = av.list[n++];
+    lbGet(it).then(next, next);
+  }
+  next(); next(); next();
+}
+function lbOpen(i){
+  document.getElementById('lb').classList.add('on');
+  lbGo(i);
+}
+function lbClose(){ document.getElementById('lb').classList.remove('on'); document.getElementById('lbStage').innerHTML = ''; }
+function lbStep(d){ if (AV && AV.list.length) lbGo((LB.i + d + AV.list.length) % AV.list.length); }
+function lbGo(i){
+  LB.i = i;
+  var it = AV.list[i], stage = document.getElementById('lbStage'), many = AV.list.length > 1;
+  document.getElementById('lbCap').textContent = (ANK_FILES[it.k] || it.k) + (it.of > 1 ? ', файл ' + it.n + ' из ' + it.of : '') + '  ·  ' + (i + 1) + ' / ' + AV.list.length;
+  document.getElementById('lbPrev').style.visibility = document.getElementById('lbNext').style.visibility = many ? '' : 'hidden';
+  document.getElementById('lbTab').style.display = 'none';
+  stage.innerHTML = '<div class="lb-msg">Открываю…</div>';
+  lbGet(it).then(function(x){
+    if (LB.i !== i || !document.getElementById('lb').classList.contains('on')) return;
+    var tab = document.getElementById('lbTab'); tab.href = x.url; tab.style.display = '';
+    if (/^image\/(jpe?g|png|webp)/.test(x.mime)){
+      var im = new Image(); im.alt = '';
+      im.onclick = function(){ im.classList.toggle('zoom'); };
+      im.onerror = function(){ stage.innerHTML = '<div class="lb-msg">Этот файл здесь не показывается. Нажми «в новой вкладке» сверху.</div>'; };
+      im.src = x.url; stage.innerHTML = ''; stage.appendChild(im);
+    } else if (x.mime === 'application/pdf'){
+      stage.innerHTML = ''; var fr = document.createElement('iframe'); fr.src = x.url; stage.appendChild(fr);
+    } else {
+      stage.innerHTML = '<div class="lb-msg">Этот формат браузер не показывает. <a href="' + x.url + '" download="' + esc(it.name) + '">Скачать файл</a></div>';
+    }
+  }).catch(function(e){
+    if (LB.i === i) stage.innerHTML = '<div class="lb-msg">' + esc(e && e.message || 'Файл не открылся') + '. <a onclick="lbGo(' + i + ')">Попробовать ещё раз</a></div>';
+  });
 }
 
 /* ===== дубли ===== */
@@ -666,7 +765,12 @@ function del(){
   });
 }
 
-document.addEventListener('keydown', function(e){ if (e.key==='Escape'){ var v = document.getElementById('av'); if (v.classList.contains('on')) v.classList.remove('on'); else closePanel(); } });
+document.addEventListener('keydown', function(e){
+  if (document.getElementById('lb').classList.contains('on')){
+    if (e.key==='ArrowLeft'){ lbStep(-1); e.preventDefault(); } else if (e.key==='ArrowRight'){ lbStep(1); e.preventDefault(); } else if (e.key==='Escape') lbClose();
+    return;
+  }
+  if (e.key==='Escape'){ var v = document.getElementById('av'); if (v.classList.contains('on')) v.classList.remove('on'); else closePanel(); } });
 
 /* старт */
 hintApi();

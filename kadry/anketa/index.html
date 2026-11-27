@@ -8,8 +8,10 @@
 <meta name="yandex" content="noindex, nofollow">
 <title>Анкета сотрудника SmileClinic</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>📝</text></svg>">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
+@font-face{font-family:Montserrat;font-style:normal;font-weight:400 700;font-display:swap;src:url(../fonts/montserrat-cyr.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Montserrat;font-style:normal;font-weight:400 700;font-display:swap;src:url(../fonts/montserrat-lat.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
 :root{
   --ink:#1c1c1e; --ink-2:#55555c; --ink-3:#8a8a92;
   --line:#e4e2dd; --bg:#f7f6f3; --card:#fff;
@@ -33,6 +35,10 @@ h1{font-size:24px;letter-spacing:-.02em;margin:10px 0 8px;line-height:1.2}
 .q .help{font-size:13px;color:var(--ink-3);margin:-2px 0 8px}
 .q input[type=text],.q input[type=tel],.q input[type=email],.q input[type=date],.q textarea{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:9px;background:#fff}
 .q textarea{min-height:76px;resize:vertical}
+.dmy{display:grid;grid-template-columns:70px 1fr 86px;gap:8px}
+.dmy input,.dmy select{width:100%;padding:12px 10px;border:1px solid var(--line);border-radius:9px;background:#fff;min-width:0}
+.dmy select:focus{outline:none;border-color:var(--bronze)}
+.q.bad .dmy input,.q.bad .dmy select{border-color:var(--err)}
 .q input:focus,.q textarea:focus{outline:none;border-color:var(--bronze)}
 .ch{display:flex;flex-direction:column;gap:8px}
 .ch label{display:flex;align-items:center;gap:10px;padding:11px 14px;border:1px solid var(--line);border-radius:9px;cursor:pointer;font-weight:500}
@@ -113,7 +119,7 @@ function sections(){
   return [
     { t:'О вас', q:[
       {k:'fio', l:'ФИО', type:'text', req:1, ac:'name'},
-      {k:'birth', l:'Дата рождения', type:'date', req:1},
+      {k:'birth', l:'Дата рождения', type:'dmy', req:1},
       {k:'birthplace', l:'Место рождения', type:'text', req:1, help:'Как в паспорте'},
       {k:'citizenship', l:'Гражданство', type:'radio', req:1, opts:['РФ','Другое']},
       {k:'marital', l:'Семейное положение', type:'radio', req:1, opts:['Женат / замужем','Не женат / не замужем']},
@@ -186,6 +192,13 @@ function build(){
       } else if (q.type === 'file'){
         html += '<div class="lbl">' + q.l + opt + '</div>' + (q.help ? '<div class="help">' + q.help + '</div>' : '') +
           '<div class="drop"><div id="fl_' + q.k + '"></div><label class="add">+ Приложить файл<input type="file" multiple accept="image/*,application/pdf" data-k="' + q.k + '"></label></div>';
+      } else if (q.type === 'dmy'){
+        var d3 = dmyParts(v), MES = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+        html += '<div class="lbl">' + q.l + opt + '</div><div class="dmy">' +
+          '<input type="text" inputmode="numeric" maxlength="2" placeholder="День" aria-label="День" data-dmy="' + q.k + '" data-p="0" value="' + esc(d3[0]) + '">' +
+          '<select aria-label="Месяц" data-dmy="' + q.k + '" data-p="1"><option value="">Месяц</option>' +
+            MES.map(function(m, i){ var n = ('0' + (i + 1)).slice(-2); return '<option value="' + n + '"' + (d3[1] === n ? ' selected' : '') + '>' + m + '</option>'; }).join('') + '</select>' +
+          '<input type="text" inputmode="numeric" maxlength="4" placeholder="Год" aria-label="Год" data-dmy="' + q.k + '" data-p="2" value="' + esc(d3[2]) + '"></div>';
       } else {
         html += '<label for="i_' + q.k + '">' + q.l + opt + '</label>' + (q.help ? '<div class="help">' + q.help + '</div>' : '');
         if (q.type === 'area') html += '<textarea id="i_' + q.k + '" name="' + q.k + '">' + esc(v) + '</textarea>';
@@ -200,6 +213,20 @@ function build(){
   toggle();
 }
 
+/* дата хранится как ДД.ММ.ГГГГ; старый черновик мог сохранить ГГГГ-ММ-ДД */
+function dmyParts(v){
+  v = String(v || '');
+  var m = v.match(/^(\d{4})-(\d{2})-(\d{2})$/); if (m) return [m[3], m[2], m[1]];
+  var p = v.split('.'); return [p[0] || '', p[1] || '', p[2] || ''];
+}
+function dmyOk(v){
+  var p = dmyParts(v), d = Number(p[0]), mo = Number(p[1]), y = Number(p[2]), now = new Date().getFullYear();
+  if (!/^\d{1,2}$/.test(p[0]) || !/^\d{2}$/.test(p[1]) || !/^\d{4}$/.test(p[2])) return false;
+  if (y < now - 90 || y > now - 14) return false;
+  var t = new Date(y, mo - 1, d);
+  return t.getFullYear() === y && t.getMonth() === mo - 1 && t.getDate() === d;
+}
+
 function toggle(){
   ALL.forEach(function(q){ if (q.show) document.getElementById('q_' + q.k).classList.toggle('hide', !q.show(D.a)); });
 }
@@ -210,6 +237,15 @@ function onEdit(e){
   var t = e.target;
   if (t.type === 'file'){ if (e.type === 'change') addFiles(t); return; }
   if (t.id === 'consent'){ document.getElementById('consentBox').classList.remove('bad'); return; }
+  if (t.dataset && t.dataset.dmy){
+    var k = t.dataset.dmy, els = document.querySelectorAll('[data-dmy="' + k + '"]');
+    if (t.tagName === 'INPUT') t.value = t.value.replace(/\D/g, '');
+    var dd = els[0].value, mm = els[1].value, yy = els[2].value;
+    D.a[k] = (dd || mm || yy) ? (dd.length === 1 && (mm || yy) ? '0' + dd : dd) + '.' + mm + '.' + yy : '';
+    keep(); document.getElementById('q_' + k).classList.remove('bad');
+    if (e.type === 'input' && t.dataset.p === '0' && t.value.length === 2) els[1].focus();
+    return;
+  }
   if (!t.name) return;
   D.a[t.name] = t.value; keep(); toggle();
   var box = document.getElementById('q_' + t.name); if (box) box.classList.remove('bad');
@@ -287,7 +323,7 @@ function check(){
       if (!bad && v && q.k === 'email') bad = !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);
       if (!bad && v && q.k === 'inn') bad = !/^\d{10,12}$/.test(v.replace(/\s/g, ''));
       if (!bad && v && q.k === 'phone') bad = v.replace(/\D/g, '').length < 10;
-      if (!bad && v && q.k === 'birth'){ var y = Number(v.slice(0, 4)), now = new Date().getFullYear(); bad = !(y >= now - 90 && y <= now - 14); }
+      if (!bad && v && q.type === 'dmy') bad = !dmyOk(v);
     }
     box.classList.toggle('bad', bad);
     if (bad){
@@ -310,7 +346,7 @@ function send(e){
   if (!cb.checked){ te.textContent = 'Отметьте согласие на обработку персональных данных, без него мы не можем принять анкету.'; te.classList.remove('hide'); return; }
   var btn = document.getElementById('sendBtn');
   btn.disabled = true; btn.textContent = 'Отправляю…';
-  var a = {}; ALL.forEach(function(q){ if (q.type !== 'file' && (!q.show || q.show(D.a))) a[q.k] = String(D.a[q.k] || '').trim(); });
+  var a = {}; ALL.forEach(function(q){ if (q.type !== 'file' && (!q.show || q.show(D.a))) a[q.k] = String(D.a[q.k] || '').trim(); if (q.type === 'dmy' && a[q.k]) a[q.k] = dmyParts(a[q.k]).join('.'); });
   var files = {}; Object.keys(D.files).forEach(function(k){
     var q = ALL.filter(function(x){ return x.k === k; })[0];
     if (q && (!q.show || q.show(D.a)) && D.files[k].length) files[k] = D.files[k].map(function(f){ return f.name; });

@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<meta name="yandex" content="noindex, nofollow, noarchive">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Шрифты конкурентов</title>
+<style>
+@font-face{font-family:'Alegreya';font-weight:400;src:url('fonts/alegreya-400-cyrillic.woff2') format('woff2');unicode-range:U+0400-045F}
+@font-face{font-family:'Alegreya';font-weight:400;src:url('fonts/alegreya-400-latin.woff2') format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:'Alegreya';font-weight:500;src:url('fonts/alegreya-500-cyrillic.woff2') format('woff2');unicode-range:U+0400-045F}
+@font-face{font-family:'Alegreya';font-weight:500;src:url('fonts/alegreya-500-latin.woff2') format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:'Gotham Pro';font-weight:300;src:url('fonts/GothaProLig.otf')}
+@font-face{font-family:'Gotham Pro';font-weight:400;src:url('fonts/GothaProReg.otf')}
+@font-face{font-family:'Gotham Pro';font-weight:500;src:url('fonts/GothaProMed.otf')}
+:root{--bg:#0f0f0f;--card:#181818;--line:#2a2a2a;--ink:#f2eee8;--mute:#9a948c;--bronze:#b79e5f;--serif:#d8c08a;--sans:#6f6a64}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 'Gotham Pro',Helvetica,Arial,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:56px 24px 80px}
+h1{font:400 56px/1.05 'Alegreya',Georgia,serif;margin:0 0 16px;letter-spacing:-.01em}
+.lead{color:var(--mute);max-width:720px;margin:0 0 28px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 40px}
+.filters button{background:none;border:1px solid var(--line);color:var(--ink);font:500 13px 'Gotham Pro',sans-serif;padding:9px 16px;border-radius:40px;cursor:pointer}
+.filters button.on{border-color:var(--bronze);color:var(--bronze)}
+h2{font:400 34px/1.1 'Alegreya',Georgia,serif;margin:48px 0 6px}
+.sub{color:var(--mute);margin:0 0 20px;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+a.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px;color:inherit;text-decoration:none;transition:border-color .15s}
+a.card:hover{border-color:var(--bronze)}
+a.card.serif{border-left:3px solid var(--serif)}
+.name{font:500 16px/1.3 'Gotham Pro',sans-serif;margin:0 0 4px}
+.seg{color:var(--mute);font-size:12px;margin:0 0 12px}
+.font{font-size:13px;margin:0 0 6px}
+.tag{display:inline-block;font:500 11px 'Gotham Pro',sans-serif;letter-spacing:.04em;padding:3px 9px;border-radius:20px;margin-right:6px}
+.tag.s{background:rgba(216,192,138,.14);color:var(--serif)}
+.tag.n{background:#232323;color:var(--sans)}
+.tag.a{background:rgba(216,192,138,.07);color:#b8a67e}
+.note{color:var(--mute);font-size:12px;margin:8px 0 0}
+.url{color:#6f6a64;font-size:11px;margin-top:10px;word-break:break-all}
+.hide{display:none!important}
+@media (max-width:600px){h1{font-size:40px}.wrap{padding:36px 16px 60px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Какими шрифтами набирают заголовки</h1>
+<p class="lead">Сайты проверены 16 и 30 ноября 2026: шрифт снят с живой страницы. Золотая полоса слева означает, что заголовки набраны шрифтом с засечками. Карточка открывает сайт в новой вкладке.</p>
+<div class="filters">
+<button class="on" data-f="all">Все</button>
+<button data-f="serif">Только с засечками</button>
+<button data-f="sans">Только без засечек</button>
+</div>
+<div id="out"></div>
+</div>
+<script>
+const S='s',N='n',A='a';
+const groups=[
+{t:'Россия: стоматологии',d:'Засечки только у Perfect-Smile, остальные набраны гротеском.',items:[
+['Perfect-Smile','Премиальная стоматология, Москва','https://perfect-smile.ru','Georgia',S,'Все заголовки с засечками, текст Manrope. Тёмная премиальная подача'],
+['Smile-at-Once','Стоматология, Москва','https://smile-at-once.ru','Noto Sans',N],
+['GMS Dental','Премиум, Москва','https://gmsdental.ru','PT Sans',N],
+['Белая Радуга','Сеть, Москва','https://belayaraduga.ru','Formular',N],
+['Dental Fantasy','Детская стоматология, Москва','https://dentalfantasy.ru','ALS Sirius',N],
+['Dental Way','Сеть, Москва и область','https://dentalway.ru','Montserrat',N],
+['Аполлония','Стоматология, СПб','https://apollonia.ru','Gotham Pro',N],
+['Аксиома Дентал','Стоматология, СПб','https://axiomadental.ru','Manrope',N],
+['МЕДИ','Сеть, СПб','https://medi.spb.ru','Helvetica Neue',N],
+['Atribeaute Dental Boutique','Эстетическая стоматология, СПб','https://atribeaute.com','нет заголовков',N,'На месте сайта заглушка с формой'],
+]},
+{t:'Россия: долголетие, превентивная и эстетическая медицина',d:'Засечки у EMC, причём именно в блоке про долголетие.',items:[
+['EMC','Премиальный многопрофильный центр, Москва','https://www.emcmos.ru','Kudryashev Headline',S,'С засечками набран блок «Биоменеджмент. Программы проектирования долголетия». Логотип тоже с засечками'],
+['Клиника Шестаковых','Косметология и дерматология, Москва','https://epilstudio.ru','Georgia',S,'Заголовки и логотип с засечками'],
+['Чайка','Превентивная медицина, Москва','https://chaika.com','Apercu Pro',N],
+['GMS Clinic','Премиум, Москва','https://gmsclinic.ru','Montserrat',N],
+['Hadassah Moscow','Премиум, Сколково','https://hadassah.moscow','Room',N],
+['К+31','Премиум, Москва','https://k31.ru','Inter',N],
+['VERBA','Медицинский курорт, долголетие','https://verbamayr.ru','Montserrat',N],
+['RODINA Health Club','Клуб здоровья и долголетия, Москва','https://rodinahotels.ru/en/rodina_chistye_prudy','StyreneA',N],
+['Refresh Clinic','Капельницы и превентивная медицина, Москва','https://refresh.doctor','Onest',N],
+['Атлас','Превентивная медицина и генетика','https://atlas.ru','Druk / DIN Pro',N],
+['ОН КЛИНИК','Многопрофильная, Москва','https://onclinic.ru','Roboto',N],
+['МЕДСИ','Сеть, Москва','https://medsi.ru','Helvetica Neue',N],
+['ARclinic','Антивозрастная медицина, СПб','https://arclinic.ru','Open Sans',N],
+['Эстелаб','Косметология, Москва','https://estelab.ru','Gilroy',N],
+['Скандинавия','Сеть, СПб','https://avaclinic.ru','Rubik',N],
+['Re:clinic (Resource Clinic)','Превентивная медицина и долголетие, Москва','https://resource-clinic.ru','Manrope',N],
+['Bioniq','Чекапы и персональные добавки','https://bioniq.ru','Montserrat',N],
+['Lahta Clinic','Семейная клиника, СПб','https://lahtaclinic.ru','Lato',N],
+['СПИК-Вероника','«Система управления возрастом Longevity», СПб','https://www.spik.ru/uslugi/cosmetology/sistema-upravleniya-vozrastom-longevity/','Avenir Next Cyr',N],
+['X-Clinic','«Формула активного долголетия», Репино','https://x-clinic.ru/programs/longevity/healthy-longevity-program/','Harmonia Sans Pro',N],
+['Первая Линия','Программа «Лонжевити», Зеленогорск','https://hcresort.ru/programs/longevity','Montserrat',N],
+['MedSwiss','Сеть, СПб, чекап «шаг навстречу долголетию»','https://medswiss-spb.ru','Roboto',N],
+]},
+{t:'Мир: долголетие и превентивная медицина',d:'Засечки у самых заметных брендов долголетия для частных клиентов. Без засечек обходятся те, кто продаёт технологию и данные.',items:[
+['Function Health','Долголетие, США','https://www.functionhealth.com','Financier Display',S,'Светлое начертание, крупно, строчными'],
+['Neko Health','Долголетие, Швеция и Лондон','https://www.nekohealth.com','Orleans',S,'Всё крупное набрано с засечками'],
+['Lifeforce','Долголетие, США','https://www.mylifeforce.com','Bradford LL',S],
+['Hone Health','Долголетие и гормоны, США','https://honehealth.com','Ashcroft',S,'Все заголовки с засечками, крупно'],
+['Modern Age','Клиника старения, Нью-Йорк','https://www.modern-age.com','Blanco',S,'Все заголовки с засечками'],
+['Ezra','Сканирование тела (теперь Function)','https://ezra.com','Financier Display',S],
+['Fountain Life','Долголетие, США','https://www.fountainlife.com','DM Sans + Minion',A,'Без засечек, одно слово в заголовке с засечками'],
+['Biograph','Клиника Питера Аттиа','https://www.biograph.com','Aeonik + Instrument Serif',A,'Без засечек, один крупный акцент с засечками'],
+['Eudemonia','Саммит о долголетии','https://www.eudemonia.net','Inter',A,'Один акцент с засечками'],
+['Superpower','Долголетие, США','https://superpower.com','NB International',N],
+['Prenuvo','МРТ всего тела','https://www.prenuvo.com','Gilroy',N],
+['Human Longevity','Долголетие, США','https://humanlongevity.com','Bai Jamjuree',N],
+['Next Health','Клиники долголетия, США','https://www.next-health.com','Inter',N],
+['Tally Health','Биологический возраст','https://tallyhealth.com','Generator',N],
+['Cenegenics','Клиники долголетия, США','https://cenegenics.com','Mona Sans',N],
+['Blueprint','Брайан Джонсон','https://blueprint.bryanjohnson.com','DM Sans',N],
+['Equinox','Фитнес и долголетие','https://www.equinox.com','Equinox Sans',N],
+['HUM2N','Клиника долголетия, Лондон','https://hum2n.com','Aspekta',N],
+['Chi Longevity','Клиника долголетия, Сингапур','https://www.chilongevity.com','SangBleu Sunrise',N,'Наоборот: заголовки без засечек, текст с засечками'],
+['Longevium','Клиника долголетия, Дубай','https://longevium.com','Anton',N],
+]},
+{t:'Мир: премиальные wellness-курорты',d:'Six Senses по рисунку шрифта ближе всех к нашей Alegreya.',items:[
+['Six Senses','Wellness','https://www.sixsenses.com/en/wellness-spa','Canto',S,'Антиква с каллиграфическим штрихом, ближайший аналог Alegreya'],
+['Lanserhof','Медицинский курорт, Германия','https://www.lanserhof.com','Frutiger Serif + Neue Frutiger',S,'Каждый заголовок в две строки: с засечками и без'],
+['SHA Wellness','Медицинский курорт, Испания','https://shawellness.com','Graphik',N],
+['Clinique La Prairie','Медицинский курорт, Швейцария','https://www.cliniquelaprairie.com','Red Hat Display',N],
+['Chenot','Медицинский курорт','https://www.chenot.com','Brandon Grotesque',N],
+['Buchinger Wilhelmi','Медицинский курорт, Германия','https://www.buchinger-wilhelmi.com','Vista Sans',N],
+]},
+{t:'Мир: премиальные стоматологии',d:'Типографика в сегменте в целом слабая, ориентиром служит мало кто.',items:[
+['Harley Street Dental Studio','Лондон','https://www.harleystreetdentalstudio.com','Playfair Display',S],
+['Chelsea Dental Clinic','Лондон, «тихая роскошь» в стоматологии','https://www.chelseadentalclinic.co.uk','Century Old Style',S],
+['Dentologie','Чикаго и Сиэтл','https://www.dentologie.com','Playfair Display',S],
+['The Smile Studio','Бексли, районная клиника','https://thesmilestudio.co.uk','Georgia',S],
+['Apa Aesthetic','Майкл Апа, Нью-Йорк','https://apaaesthetic.com','D-DIN',N],
+['Lowenberg Lituchy & Kantor','Нью-Йорк','https://www.lowenberglituchykantor.com','Engravers Gothic',N],
+['Dr. Kevin Sands','Беверли-Хиллз','https://www.90210dentist.net','Europa',N],
+['The London Smile Clinic','Лондон','https://www.londonsmile.co.uk','Instrument Sans',N],
+['Marylebone Smile Clinic','Лондон','https://marylebonesmileclinic.co.uk','системный шрифт',N],
+['Smile Design Manhattan','Нью-Йорк','https://smiledesignmanhattan.com','Oswald',N],
+['Park 56 Dental','Нью-Йорк','https://park56dental.com','Ubuntu',N],
+['Dr. Michael’s','Дубай','https://www.drmichaels.com','Poppins',N],
+]},
+];
+const label={s:'С засечками',n:'Без засечек',a:'Засечки акцентом'};
+const out=document.getElementById('out');
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+out.innerHTML=groups.map(g=>{
+ const items=[...g.items].sort((a,b)=>'san'.indexOf(a[4])-'san'.indexOf(b[4]));
+ const ns=g.items.filter(i=>i[4]===S).length;
+ return `<section><h2>${esc(g.t)}</h2><p class="sub">С засечками в заголовках ${ns} из ${g.items.length}. ${esc(g.d)}</p><div class="grid">`+
+ items.map(i=>`<a class="card ${i[4]===S?'serif':''}" data-k="${i[4]}" href="${i[2]}" target="_blank" rel="noopener">
+ <p class="name">${esc(i[0])}</p><p class="seg">${esc(i[1])}</p>
+ <p class="font"><span class="tag ${i[4]}">${label[i[4]]}</span>${esc(i[3])}</p>
+ ${i[5]?`<p class="note">${esc(i[5])}</p>`:''}
+ <div class="url">${esc(i[2].replace(/^https?:\/\/(www\.)?/,''))}</div></a>`).join('')+`</div></section>`;
+}).join('');
+document.querySelectorAll('.filters button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('.filters button').forEach(x=>x.classList.toggle('on',x===b));
+ const f=b.dataset.f;
+ document.querySelectorAll('a.card').forEach(c=>{
+  const k=c.dataset.k;
+  c.classList.toggle('hide', f==='serif'?k!==S : f==='sans'?k===S : false);
+ });
+ document.querySelectorAll('section').forEach(s=>s.classList.toggle('hide',!s.querySelector('a.card:not(.hide)')));
+});
+</script>
+</body>
+</html>

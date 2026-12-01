@@ -173,6 +173,10 @@ tr.row.r-red td:first-child{box-shadow:inset 4px 0 0 #ff1f1f}
 .lb-msg{font-size:15px;color:#ddd;text-align:center;padding:20px}
 .lb-msg a{color:#d9c3a0;text-decoration:underline;cursor:pointer}
 @media(max-width:640px){.lb{grid-template-columns:40px 1fr 40px}.lb-nav{font-size:38px}}
+.av-head{display:flex;gap:16px;align-items:center}
+.av-head .sub{margin-bottom:0}
+.av-head + dl{margin-top:16px}
+.av-photo{width:92px;height:92px;flex:none;border-radius:14px;background:var(--bronze-soft) center/cover no-repeat;border:1px solid var(--bronze-line);cursor:zoom-in}
 .av .docs button{background:var(--bronze-soft);border:1px solid var(--bronze-line);color:var(--bronze);border-radius:8px;padding:7px 11px;font-size:12px;font-weight:600;margin:0 6px 6px 0}
 @media(max-width:560px){ .av dl{grid-template-columns:1fr} .av dt{margin-top:6px} }
 .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,80px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;font-size:13px;font-weight:600;z-index:50;transition:.25s;opacity:0}
@@ -570,7 +574,7 @@ function uploadFile(input){
 
 /* ===== анкета сотрудника =====
    Ссылка подписана базой: в ней номер кандидата, поэтому ответы сами прилетают в его карточку. */
-var ANK_FILES = {passport:'Паспорт', snils:'СНИЛС', trud:'Трудовая книжка', privivki:'Прививочный сертификат', medkn:'Медкнижка',
+var ANK_FILES = {photo:'Фото профиля', passport:'Паспорт', snils:'СНИЛС', trud:'Трудовая книжка', privivki:'Прививочный сертификат', medkn:'Медкнижка',
   diplom:'Диплом', perepodg:'Переподготовка и сертификат', akkr:'Аккредитация', voen:'Военный билет',
   deti:'Свидетельство о рождении', sudimost:'Справка о судимости', dohod:'Справка о доходах'};
 function ankGuess(role){
@@ -627,6 +631,7 @@ function ankShow(){
     var rows = r.cols.filter(function(c){ return r.a[c[0]]; }).map(function(c){ return '<dt>' + esc(c[1]) + '</dt><dd>' + esc(String(r.a[c[0]]).replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$3.$2.$1')) + '</dd>'; }).join('');
     if (!AV.list){
       AV.keys = Object.keys(r.files).filter(function(k){ return /^[a-z_]{2,20}$/.test(k); });
+      AV.keys.sort(function(a, b){ return (b === 'photo') - (a === 'photo'); });   /* фото профиля первым */
       AV.list = [];
       AV.keys.forEach(function(k){
         r.files[k].forEach(function(n, i){
@@ -640,11 +645,17 @@ function ankShow(){
         r.files[k].map(function(n, i){ return '<button onclick="lbOpen(' + (at + i) + ')">файл ' + (i + 1) + '</button>'; }).join('') + '</div>';
       at += r.files[k].length; return h;
     }).join('');
-    box.innerHTML = '<h2>' + esc(r.a.fio || cur.fio) + '</h2><div class="sub">' + esc(r.role) + ' · заполнена ' + esc(r.when) + '</div>' +
+    var ph = AV.list.filter(function(x){ return x.k === 'photo'; })[0];
+    box.innerHTML = '<div class="av-head">' + (ph ? '<div class="av-photo" id="avPhoto" onclick="lbOpen(' + AV.list.indexOf(ph) + ')" title="открыть фото"></div>' : '') +
+      '<div><h2>' + esc(r.a.fio || cur.fio) + '</h2><div class="sub">' + esc(r.role) + ' · заполнена ' + esc(r.when) + '</div></div></div>' +
       '<dl>' + rows + '</dl><h3>Сканы</h3>' +
       (AV.list.length ? '<button class="btn" style="margin-bottom:12px" onclick="lbOpen(0)">Смотреть все сканы подряд (' + AV.list.length + ')</button>' : '') +
       '<div class="docs">' + (docs || '<div class="sub">не приложены</div>') + '</div>' +
       '<div style="text-align:right;margin-top:14px"><button class="btn ghost" onclick="document.getElementById(\'av\').classList.remove(\'on\')">Закрыть</button></div>';
+    if (ph) lbGet(ph).then(function(x){
+      var el = document.getElementById('avPhoto');
+      if (el && AV === r) el.style.backgroundImage = 'url("' + x.url + '")';
+    }).catch(function(){});
     lbWarm();
   }).catch(function(){ box.innerHTML = '<div class="sub">База не ответила</div>'; });
 }

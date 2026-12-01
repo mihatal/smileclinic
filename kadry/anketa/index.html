@@ -121,6 +121,7 @@ function sections(){
   return [
     { t:'О вас', q:[
       {k:'fio', l:'ФИО', type:'text', req:1, ac:'name'},
+      {k:'photo', l:'Добавьте своё фото профиля', type:'file', req:1, one:1, help:'Портрет, где хорошо видно лицо. Можно сделать селфи прямо сейчас.'},
       {k:'birth', l:'Дата рождения', type:'dmy', req:1},
       {k:'birthplace', l:'Место рождения', type:'text', req:1, help:'Как в паспорте'},
       {k:'citizenship', l:'Гражданство', type:'radio', req:1, opts:['РФ','Другое']},
@@ -193,7 +194,7 @@ function build(){
           q.opts.map(function(o){ return '<label><input type="radio" name="' + q.k + '" value="' + esc(o) + '"' + (v === o ? ' checked' : '') + '>' + esc(o) + '</label>'; }).join('') + '</div>';
       } else if (q.type === 'file'){
         html += '<div class="lbl">' + q.l + opt + '</div>' + (q.help ? '<div class="help">' + q.help + '</div>' : '') +
-          '<div class="drop"><div id="fl_' + q.k + '"></div><label class="add">+ Приложить файл<input type="file" multiple accept="image/*,application/pdf" data-k="' + q.k + '"></label></div>';
+          '<div class="drop"><div id="fl_' + q.k + '"></div><label class="add">' + (q.one ? '+ Выбрать фото' : '+ Приложить файл') + '<input type="file"' + (q.one ? ' accept="image/*"' : ' multiple accept="image/*,application/pdf"') + ' data-k="' + q.k + '"></label></div>';
       } else if (q.type === 'dmy'){
         var d3 = dmyParts(v), MES = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
         html += '<div class="lbl">' + q.l + opt + '</div><div class="dmy">' +
@@ -288,6 +289,8 @@ function b64(file){
 
 function addFiles(input){
   var k = input.dataset.k, list = Array.prototype.slice.call(input.files);
+  var one = ALL.some(function(q){ return q.k === k && q.one; });   /* фото профиля одно: новое заменяет прежнее */
+  if (one) list = list.slice(0, 1);
   input.value = '';
   document.getElementById('q_' + k).classList.remove('bad');
   list.forEach(function(f){
@@ -300,6 +303,7 @@ function addFiles(input){
     }).then(function(r){
       if (!r || !r.ok) throw new Error(r && r.error || '');
       UP[k].splice(UP[k].indexOf(item), 1);
+      if (one) D.files[k] = [];
       (D.files[k] = D.files[k] || []).push({ name: r.name, orig: f.name }); keep();
       drawFiles(k);
     }).catch(function(err){
